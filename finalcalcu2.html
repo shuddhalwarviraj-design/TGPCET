@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TGPCET MARKS CALCULATOR</title>
+  
+  <!-- External Fonts & Confetti Library -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    :root {
+      --bg-color: #0b0f19;
+      --card-bg: rgba(17, 24, 39, 0.95);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --input-bg: #111827;
+      --input-border: #1f2937;
+      --input-focus: #3b82f6;
+      --primary-color: #3b82f6;
+      --primary-hover: #2563eb;
+      --secondary-color: #06b6d4;
+      --accent-color: #f59e0b;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border-color: #1f2937;
+      --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      background: var(--bg-color);
+      background-image: radial-gradient(circle at 50% 0%, #1e293b 0%, #0b0f19 75%);
+      min-height: 100vh;
+      color: var(--text-main);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      flex: 1;
+    }
+
+    /* Main Header */
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+      color: #ffffff;
+    }
+
+    header h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.8rem, 5vw, 2.8rem);
+      letter-spacing: -0.5px;
+      background: linear-gradient(to right, #ffffff, #93c5fd, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+      text-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+
+    header p {
+      color: #94a3b8;
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    /* Card Containers */
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--card-border);
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #60a5fa;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 10px;
+    }
+
+    /* Form Grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .input-group label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .input-group input, .input-group select {
+      padding: 12px 14px;
+      border: 1.5px solid var(--input-border);
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.2s ease;
+      background: var(--input-bg);
+      color: #f3f4f6;
+    }
+
+    .input-group input:focus, .input-group select:focus {
+      border-color: var(--primary-color);
+      background: #1f2937;
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+    }
+
+    /* Subject Input Rows */
+    .subject-header-row {
+      display: grid;
+      grid-template-columns: 2fr 1.2fr 1.2fr 40px;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      padding: 0 4px;
+    }
+
+    .subject-row {
+      display: grid;
+      grid-template-columns: 2fr 1.2fr 1.2fr 40px;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .subject-row input {
+      padding: 10px 12px;
+      border: 1.5px solid var(--input-border);
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.2s;
+      background: var(--input-bg);
+      color: #f3f4f6;
+    }
+
+    .subject-row input:focus {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+
+    .btn-remove {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: 8px;
+      height: 40px;
+      width: 40px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .btn-remove:hover {
+      background: #ef4444;
+      color: #ffffff;
+    }
+
+    .add-subject-wrapper {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-color);
+    }
+
+    .subject-count-badge {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #94a3b8;
+      background: #1e293b;
+      padding: 6px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-add {
+      background: #1e293b;
+      color: #60a5fa;
+      border: 1px solid rgba(96, 165, 250, 0.3);
+      padding: 8px 16px;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-add:hover {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    /* Action Buttons Bar */
+    .actions-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .btn {
+      padding: 14px 20px;
+      border-radius: var(--radius-md);
+      border: none;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4);
+    }
+
+    .btn-secondary {
+      background: #0891b2;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(8, 145, 178, 0.25);
+    }
+
+    .btn-secondary:hover {
+      background: #06b6d4;
+      transform: translateY(-2px);
+    }
+
+    .btn-reset {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-reset:hover {
+      background: #334155;
+      color: #ffffff;
+    }
+
+    /* Result Section Styling */
+    #resultSection {
+      display: none;
+      animation: fadeIn 0.4s ease-in-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Congratulations Message */
+    .congrats-card {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.2) 0%, rgba(180, 83, 9, 0.2) 100%);
+      border: 1px solid #f59e0b;
+      border-radius: var(--radius-md);
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 20px;
+      animation: pulse 2s infinite alternate;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.015); }
+    }
+
+    .congrats-card h2 {
+      color: #fbbf24;
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .congrats-card p {
+      color: #fef3c7;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .student-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      background: #0f172a;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      margin-bottom: 20px;
+      border: 1px solid var(--border-color);
+    }
+
+    .summary-item label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      display: block;
+    }
+
+    .summary-item span {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #f3f4f6;
+    }
+
+    /* Result Marks Table */
+    .result-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+
+    .result-table th, .result-table td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .result-table th {
+      background: #0f172a;
+      color: #cbd5e1;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+    }
+
+    .result-table td {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    /* Overall Summary Metrics */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .metric-box {
+      background: #0f172a;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+    }
+
+    .metric-box.highlight {
+      background: linear-gradient(135deg, rgba(30, 58, 138, 0.4) 0%, rgba(30, 64, 175, 0.4) 100%);
+      border-color: #3b82f6;
+    }
+
+    .metric-box label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .metric-box .value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #60a5fa;
+    }
+
+    .expiry-info {
+      text-align: center;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      margin-top: 16px;
+      font-weight: 600;
+    }
+
+    .result-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    /* Toast Notification for Validation Error */
+    .error-toast {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid #ef4444;
+      color: #fca5a5;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    /* Developer Footer Credit */
+    footer {
+      text-align: center;
+      padding: 24px 0 12px 0;
+      color: #64748b;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    footer span {
+      color: #38bdf8;
+      font-weight: 700;
+    }
+
+    /* Mobile Responsive Optimizations */
+    @media (max-width: 640px) {
+      .card {
+        padding: 18px;
+      }
+
+      .subject-header-row {
+        display: none;
+      }
+
+      .subject-row {
+        grid-template-columns: 1fr;
+        background: #0f172a;
+        padding: 12px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-color);
+        position: relative;
+        gap: 8px;
+      }
+
+      .subject-row input {
+        width: 100%;
+      }
+
+      .btn-remove {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        height: 32px;
+        width: 32px;
+      }
+
+      .actions-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .congrats-card h2 {
+        font-size: 1.25rem;
+      }
+    }
+
+    /* Specialized Clean Print/PDF Export Styling */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 0 !important;
+      }
+
+      header, .card:not(#resultSection), footer, .result-actions, .add-subject-wrapper, .error-toast {
+        display: none !important;
+      }
+
+      .container {
+        max-width: 100% !important;
+        margin: 0 !important;
+      }
+
+      #resultSection {
+        display: block !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
+
+      .congrats-card {
+        border: 1px solid #f59e0b !important;
+      }
+
+      .metric-box {
+        border: 1px solid #000000 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <h1>TGPCET MARKS CALCULATOR</h1>
+      <p>Tulsiramji Gaikwad-Patil College of Engineering and Technology, Nagpur</p>
+    </header>
+
+    <!-- Error Banner -->
+    <div id="errorToast" class="error-toast"></div>
+
+    <!-- Student Info Input Card -->
+    <div class="card">
+      <div class="section-title">
+        <span>👤</span> Student Details
+      </div>
+      <div class="form-grid">
+        <div class="input-group">
+          <label for="studentName">Student Name</label>
+          <input type="text" id="studentName" placeholder="Enter Full Name" required>
+        </div>
+        
+        <div class="input-group">
+          <label for="branch">Branch</label>
+          <select id="branch" required>
+            <option value="" disabled selected>Select Branch</option>
+            <option value="Computer Science and Engineering (CSE)">Computer Science and Engineering (CSE)</option>
+            <option value="Information Technology (IT)">Information Technology (IT)</option>
+            <option value="Artificial Intelligence & Machine Learning (AIML)">Artificial Intelligence & Machine Learning (AIML)</option>
+            <option value="Data Science">Data Science</option>
+            <option value="Computer Science & Engineering (Cyber Security)">Computer Science & Engineering (Cyber Security)</option>
+            <option value="Electronics & Telecommunication Engineering (ETC)">Electronics & Telecommunication Engineering (ETC)</option>
+            <option value="Electronics & Communication Engineering (ECE)">Electronics & Communication Engineering (ECE)</option>
+            <option value="Electrical Engineering (EE)">Electrical Engineering (EE)</option>
+            <option value="Mechanical Engineering">Mechanical Engineering</option>
+            <option value="Civil Engineering">Civil Engineering</option>
+            <option value="Aeronautical Engineering">Aeronautical Engineering</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label for="rollNo">Roll No.</label>
+          <input type="text" id="rollNo" placeholder="e.g. 21CSE042" required>
+        </div>
+
+        <div class="input-group">
+          <label for="section">Section</label>
+          <input type="text" id="section" placeholder="e.g. A, B, C" required>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subject Section Input Card -->
+    <div class="card">
+      <div class="section-title">
+        <span>📚</span> Subject Marks Management (1 - 10)
+      </div>
+
+      <div class="subject-header-row">
+        <div>Subject Name</div>
+        <div>Max Marks</div>
+        <div>Obtained Marks</div>
+        <div></div>
+      </div>
+
+      <div id="subjectsContainer">
+        <!-- Dynamic Subject Input Rows Generated by JS -->
+      </div>
+
+      <div class="add-subject-wrapper">
+        <span class="subject-count-badge" id="subjectCountText">5 / 10 Subjects</span>
+        <button type="button" class="btn-add" id="btnAddSubject" onclick="addSubjectRow()">+ Add Subject</button>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="actions-grid">
+        <button type="button" class="btn btn-primary" onclick="calculateResult()">
+          <span>🧮</span> CALCULATE RESULT
+        </button>
+        <button type="button" class="btn btn-secondary" onclick="viewSavedResult()">
+          <span>📂</span> VIEW SAVED RESULT
+        </button>
+        <button type="button" class="btn btn-reset" onclick="resetForm()">
+          <span>🔄</span> RESET
+        </button>
+      </div>
+    </div>
+
+    <!-- Final Calculated Result Section Card -->
+    <div id="resultSection" class="card">
+      <!-- 95%+ Congratulations Message -->
+      <div id="congratsBanner" class="congrats-card" style="display: none;">
+        <h2>🎉 CONGRATULATIONS! 🎉</h2>
+        <p>Outstanding Academic Excellence! You have scored 95% or above!</p>
+      </div>
+
+      <div class="section-title">
+        <span>📋</span> Official Calculated Grade Card
+      </div>
+
+      <!-- Student Details Summary -->
+      <div class="student-summary">
+        <div class="summary-item">
+          <label>Student Name</label>
+          <span id="resName">-</span>
+        </div>
+        <div class="summary-item">
+          <label>Branch</label>
+          <span id="resBranch">-</span>
+        </div>
+        <div class="summary-item">
+          <label>Roll Number</label>
+          <span id="resRollNo">-</span>
+        </div>
+        <div class="summary-item">
+          <label>Section</label>
+          <span id="resSection">-</span>
+        </div>
+      </div>
+
+      <!-- Subject Marks Summary Table -->
+      <table class="result-table">
+        <thead>
+          <tr>
+            <th>Subject Name</th>
+            <th>Max Marks</th>
+            <th>Obtained</th>
+          </tr>
+        </thead>
+        <tbody id="resultTableBody">
+          <!-- Populated by JavaScript -->
+        </tbody>
+      </table>
+
+      <!-- Overall Calculation Metrics -->
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <label>Total Max Marks</label>
+          <div class="value" id="resTotalMax">0</div>
+        </div>
+        <div class="metric-box">
+          <label>Total Obtained</label>
+          <div class="value" id="resTotalObtained">0</div>
+        </div>
+        <div class="metric-box highlight">
+          <label>Percentage</label>
+          <div class="value" id="resPercentage">0%</div>
+        </div>
+        <div class="metric-box highlight">
+          <label>Final Grade</label>
+          <div class="value" id="resGrade">-</div>
+        </div>
+      </div>
+
+      <!-- 48-Hour Auto Expiry Notice -->
+      <div class="expiry-info" id="expiryTimer">
+        ⏱️ Result saved locally for 48 hours.
+      </div>
+
+      <div class="result-actions">
+        <button type="button" class="btn btn-primary" onclick="exportPDF()">🖨️ PRINT / DOWNLOAD PDF</button>
+      </div>
+    </div>
+
+    <!-- Developer Credit Footer -->
+    <footer>
+      DESIGN BY <span>VIRAJ & CHAITANYA</span>
+    </footer>
+  </div>
+
+  <script>
+    const MAX_SUBJECTS = 10;
+    const STORAGE_KEY = 'TGPCET_SAVED_RESULT_DATA';
+    const EXPIRY_MS = 48 * 60 * 60 * 1000; // 48 Hours
+
+    // On page load initialization
+    document.addEventListener('DOMContentLoaded', () => {
+      initDefaultSubjects(5);
+      checkAndCleanExpiredStorage();
+    });
+
+    function initDefaultSubjects(count) {
+      const container = document.getElementById('subjectsContainer');
+      container.innerHTML = '';
+      for (let i = 1; i <= count; i++) {
+        container.appendChild(createSubjectRow(i, `Subject ${i}`, 100, ''));
+      }
+      updateSubjectCountUI();
+    }
+
+    function createSubjectRow(index, defaultName, defaultMax, defaultObtained) {
+      const row = document.createElement('div');
+      row.className = 'subject-row';
+      row.innerHTML = `
+        <input type="text" class="sub-name" placeholder="Subject Name" value="${defaultName}">
+        <input type="number" class="sub-max" placeholder="Max" value="${defaultMax}" min="1" step="any">
+        <input type="number" class="sub-obtained" placeholder="Obtained" value="${defaultObtained}" min="0" step="any">
+        <button type="button" class="btn-remove" onclick="removeSubjectRow(this)" title="Remove Subject">×</button>
+      `;
+      return row;
+    }
+
+    function addSubjectRow() {
+      const container = document.getElementById('subjectsContainer');
+      const currentCount = container.children.length;
+
+      if (currentCount >= MAX_SUBJECTS) {
+        showError('Maximum 10 subjects are allowed.');
+        return;
+      }
+
+      hideError();
+      const nextIndex = currentCount + 1;
+      container.appendChild(createSubjectRow(nextIndex, `Subject ${nextIndex}`, 100, ''));
+      updateSubjectCountUI();
+    }
+
+    function removeSubjectRow(button) {
+      const container = document.getElementById('subjectsContainer');
+      if (container.children.length <= 1) {
+        showError('At least 1 subject is required for calculation.');
+        return;
+      }
+      hideError();
+      button.closest('.subject-row').remove();
+      updateSubjectCountUI();
+    }
+
+    function updateSubjectCountUI() {
+      const container = document.getElementById('subjectsContainer');
+      const count = container.children.length;
+      document.getElementById('subjectCountText').innerText = `${count} / ${MAX_SUBJECTS} Subjects`;
+      
+      const btnAdd = document.getElementById('btnAddSubject');
+      if (count >= MAX_SUBJECTS) {
+        btnAdd.style.opacity = '0.5';
+        btnAdd.style.cursor = 'not-allowed';
+      } else {
+        btnAdd.style.opacity = '1';
+        btnAdd.style.cursor = 'pointer';
+      }
+    }
+
+    function showError(msg) {
+      const errBox = document.getElementById('errorToast');
+      errBox.innerText = `⚠️ ${msg}`;
+      errBox.style.display = 'block';
+      window.scrollTo({ top: errBox.offsetTop - 20, behavior: 'smooth' });
+    }
+
+    function hideError() {
+      const errBox = document.getElementById('errorToast');
+      errBox.style.display = 'none';
+    }
+
+    // Exact Grading Scale Function
+    function calculateGrade(percentage) {
+      if (percentage >= 95) return 'O';
+      if (percentage >= 90) return 'A+';
+      if (percentage >= 80) return 'A';
+      if (percentage >= 70) return 'B+';
+      if (percentage >= 60) return 'B';
+      if (percentage >= 50) return 'C';
+      if (percentage >= 40) return 'D';
+      return 'F';
+    }
+
+    // Main Calculation Logic
+    function calculateResult() {
+      hideError();
+
+      const studentName = document.getElementById('studentName').value.trim();
+      const branch = document.getElementById('branch').value;
+      const rollNo = document.getElementById('rollNo').value.trim();
+      const section = document.getElementById('section').value.trim();
+
+      if (!studentName || !branch || !rollNo || !section) {
+        showError('Please complete all student details (Name, Branch, Roll No, Section).');
+        return;
+      }
+
+      const rows = document.querySelectorAll('.subject-row');
+      const subjectsData = [];
+      let totalMax = 0;
+      let totalObtained = 0;
+
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
+        const name = row.querySelector('.sub-name').value.trim() || `Subject ${i + 1}`;
+        const maxVal = parseFloat(row.querySelector('.sub-max').value);
+        const obtVal = parseFloat(row.querySelector('.sub-obtained').value);
+
+        if (isNaN(maxVal) || maxVal <= 0) {
+          showError(`Maximum Marks for "${name}" must be greater than 0.`);
+          return;
+        }
+
+        if (isNaN(obtVal) || obtVal < 0) {
+          showError(`Obtained Marks for "${name}" cannot be empty or negative.`);
+          return;
+        }
+
+        if (obtVal > maxVal) {
+          showError(`Obtained Marks (${obtVal}) cannot exceed Maximum Marks (${maxVal}) in "${name}".`);
+          return;
+        }
+
+        totalMax += maxVal;
+        totalObtained += obtVal;
+
+        subjectsData.push({
+          name: name,
+          maxMarks: maxVal,
+          obtainedMarks: obtVal
+        });
+      }
+
+      const percentage = parseFloat(((totalObtained / totalMax) * 100).toFixed(2));
+      const grade = calculateGrade(percentage);
+      const timestamp = Date.now();
+
+      const resultObject = {
+        studentName,
+        branch,
+        rollNo,
+        section,
+        subjects: subjectsData,
+        totalMax,
+        totalObtained,
+        percentage,
+        grade,
+        timestamp
+      };
+
+      saveResultToStorage(resultObject);
+      renderResultCard(resultObject);
+
+      if (percentage >= 95) {
+        triggerConfetti();
+      }
+    }
+
+    function renderResultCard(data) {
+      document.getElementById('resName').innerText = data.studentName;
+      document.getElementById('resBranch').innerText = data.branch;
+      document.getElementById('resRollNo').innerText = data.rollNo;
+      document.getElementById('resSection').innerText = data.section;
+
+      const tbody = document.getElementById('resultTableBody');
+      tbody.innerHTML = '';
+      data.subjects.forEach(sub => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${sub.name}</td>
+          <td>${sub.maxMarks}</td>
+          <td>${sub.obtainedMarks}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('resTotalMax').innerText = data.totalMax;
+      document.getElementById('resTotalObtained').innerText = data.totalObtained;
+      document.getElementById('resPercentage').innerText = `${data.percentage}%`;
+      document.getElementById('resGrade').innerText = data.grade;
+
+      const banner = document.getElementById('congratsBanner');
+      banner.style.display = data.percentage >= 95 ? 'block' : 'none';
+
+      const remainingMs = Math.max(0, (data.timestamp + EXPIRY_MS) - Date.now());
+      const remainingHours = Math.round(remainingMs / (1000 * 60 * 60));
+      document.getElementById('expiryTimer').innerText = `⏱️ Saved locally for 48 hours. Auto-expires in ~${remainingHours} hours.`;
+
+      const resultSec = document.getElementById('resultSection');
+      resultSec.style.display = 'block';
+      resultSec.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function saveResultToStorage(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {
+        console.warn('LocalStorage error:', e);
+      }
+    }
+
+    function viewSavedResult() {
+      hideError();
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        showError('No saved result found. Calculate marks to store a result.');
+        return;
+      }
+
+      const data = JSON.parse(raw);
+      if (Date.now() - data.timestamp > EXPIRY_MS) {
+        localStorage.removeItem(STORAGE_KEY);
+        showError('Your previous result has expired after 48 hours and was removed.');
+        return;
+      }
+
+      renderResultCard(data);
+    }
+
+    function checkAndCleanExpiredStorage() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try {
+          const data = JSON.parse(raw);
+          if (Date.now() - data.timestamp > EXPIRY_MS) {
+            localStorage.removeItem(STORAGE_KEY);
+          }
+        } catch (e) {
+          localStorage.removeItem(STORAGE_KEY);
+        }
+      }
+    }
+
+    function resetForm() {
+      hideError();
+      document.getElementById('studentName').value = '';
+      document.getElementById('branch').selectedIndex = 0;
+      document.getElementById('rollNo').value = '';
+      document.getElementById('section').value = '';
+      document.getElementById('resultSection').style.display = 'none';
+      initDefaultSubjects(5);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function triggerConfetti() {
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 120,
+          spread: 80,
+          origin: { y: 0.6 }
+        });
+      }
+    }
+
+    function exportPDF() {
+      const originalTitle = document.title;
+      document.title = "TGPCET MARKS CALCULATOR";
+      window.print();
+      document.title = originalTitle;
+    }
+  </script>
+</body>
+</html>
